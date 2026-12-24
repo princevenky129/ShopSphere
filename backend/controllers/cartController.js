@@ -137,9 +137,76 @@ const removeFromCart = async (req, res) => {
   }
 };
 
+// @desc    Merge a guest cart into the logged-in user's cart
+// @route   POST /api/cart/merge
+// @access  Private
+const mergeGuestCart = async (req, res) => {
+  try {
+    const { items } = req.body;
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ message: 'Cart items must be an array' });
+    }
+
+    const quantities = new Map();
+    for (const item of items) {
+      const { productId, quantity } = item || {};
+      if (!productId || !Number.isInteger(quantity) || quantity < 1) {
+        return res.status(400).json({ message: 'Invalid cart item' });
+      }
+      quantities.set(productId, (quantities.get(productId) || 0) + quantity);
+    }
+
+    const productIds = [...quantities.keys()];
+    const products = await Product.find({ _id: { $in: productIds } });
+    const productsById = new Map(products.map((product) => [product._id.toString(), product]));
+    const cart = await Cart.findOne({ user: req.user._id });
+    const existingQuantities = new Map(
+      (cart?.items || []).map((item) => [item.product.toString(), item.quantity])
+    );
+
+    for (const [productId, quantity] of quantities) {
+      const product = productsById.get(productId);
+      if (!product) {
+        return res.status(400).json({ message: 'A product in your guest cart is no longer available' });
+      }
+      if ((existingQuantities.get(productId) || 0) + quantity > product.stock) {
+        return res.status(400).json({ message: `Not enough stock available for ${product.name}` });
+      }
+    }
+
+    let mergedCart = cart;
+    if (!mergedCart && quantities.size > 0) {
+      mergedCart = await Cart.create({
+        user: req.user._id,
+        items: [...quantities].map(([product, quantity]) => ({ product, quantity })),
+      });
+    } else if (mergedCart) {
+      for (const [productId, quantity] of quantities) {
+        const existingItem = mergedCart.items.find(
+          (item) => item.product.toString() === productId
+        );
+        if (existingItem) {
+          existingItem.quantity += quantity;
+        } else {
+          mergedCart.items.push({ product: productId, quantity });
+        }
+      }
+      if (quantities.size > 0) await mergedCart.save();
+    }
+
+    if (!mergedCart) {
+      return res.json({ user: req.user._id, items: [] });
+    }
+    res.json(await mergedCart.populate('items.product'));
+  } catch (error) {
+    res.status(400).json({ message: 'Could not merge guest cart', error: error.message });
+  }
+};
+
 module.exports = {
   getCart,
   addToCart,
   updateCartItem,
   removeFromCart,
+  mergeGuestCart,
 };

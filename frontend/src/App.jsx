@@ -26,34 +26,13 @@ function App() {
       <Navbar />
       <FloatingHomeButton />
       <Routes>
-      <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <ProductListing />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/" element={<ProductListing />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         {/* :token is a route parameter — ResetPassword.jsx reads it via useParams() */}
         <Route path="/reset-password/:token" element={<ResetPassword />} />
-        <Route
-          path="/products/:id"
-          element={
-            <ProtectedRoute>
-              <ProductDetail />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/cart"
-          element={
-            <ProtectedRoute>
-              <Cart />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path="/cart" element={<Cart />} />
         <Route
           path="/checkout"
           element={

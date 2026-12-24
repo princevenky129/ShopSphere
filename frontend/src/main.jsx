@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import { AuthProvider } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
 import "./index.css";
 import App from "./App.jsx";
 
@@ -15,9 +16,11 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <Elements stripe={stripePromise}>
-          <App />
-        </Elements>
+        <CartProvider>
+          <Elements stripe={stripePromise}>
+            <App />
+          </Elements>
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>

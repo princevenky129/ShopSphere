@@ -1,5 +1,7 @@
 import { createContext, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import axiosInstance from "../api/axiosInstance";
+import { clearGuestCart, readGuestCart } from "../utils/guestCart";
 
 // 1. Create the context (like a "global box" to store data)
 const AuthContext = createContext();
@@ -18,8 +20,26 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   // Called after successful login
-  const login = (userData, token) => {
+  const login = async (userData, token) => {
     localStorage.setItem("token", token);
+    const guestItems = readGuestCart();
+    if (guestItems.length > 0) {
+      try {
+        await axiosInstance.post(
+          "/cart/merge",
+          {
+            items: guestItems.map(({ product, quantity }) => ({
+              productId: product._id,
+              quantity,
+            })),
+          },
+        );
+        clearGuestCart();
+      } catch (error) {
+        localStorage.removeItem("token");
+        throw error;
+      }
+    }
     localStorage.setItem("user", JSON.stringify(userData));
     setUser(userData);
   };

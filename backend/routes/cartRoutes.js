@@ -5,6 +5,7 @@ const {
   addToCart,
   updateCartItem,
   removeFromCart,
+  mergeGuestCart,
 } = require('../controllers/cartController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -12,6 +13,7 @@ const { protect } = require('../middleware/authMiddleware');
 // (any logged-in user manages their own cart)
 router.get('/', protect, getCart);
 router.post('/', protect, addToCart);
+router.post('/merge', protect, mergeGuestCart);
 router.put('/:productId', protect, updateCartItem);
 router.delete('/:productId', protect, removeFromCart);
 

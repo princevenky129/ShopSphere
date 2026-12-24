@@ -1,47 +1,29 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import axiosInstance from "../api/axiosInstance";
+import { useCart } from "../context/CartContext";
 
 export default function Cart() {
-  const [cart, setCart] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const fetchCart = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await axiosInstance.get("/cart");
-      setCart(response.data);
-    } catch (err) {
-      setError("Could not load cart. Are you logged in?");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCart();
-  }, []);
+  const { cart, loading, error, updateQuantity, removeItem } = useCart();
+  const [actionError, setActionError] = useState("");
 
   // Matches: PUT /api/cart/:productId, body { quantity }
   const handleUpdateQuantity = async (productId, newQuantity) => {
     if (newQuantity < 1) return; // backend rejects quantity < 1 anyway
     try {
-      await axiosInstance.put(`/cart/${productId}`, { quantity: newQuantity });
-      fetchCart(); // re-fetch so totals and UI stay in sync with the backend
+      setActionError("");
+      await updateQuantity(productId, newQuantity);
     } catch (err) {
-      setError("Failed to update quantity.");
+      setActionError(err.response?.data?.message || err.message || "Failed to update quantity.");
     }
   };
 
   // Matches: DELETE /api/cart/:productId
   const handleRemove = async (productId) => {
     try {
-      await axiosInstance.delete(`/cart/${productId}`);
-      fetchCart();
+      setActionError("");
+      await removeItem(productId);
     } catch (err) {
-      setError("Failed to remove item.");
+      setActionError(err.response?.data?.message || err.message || "Failed to remove item.");
     }
   };
 
@@ -61,6 +43,10 @@ export default function Cart() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-8">
       <h1 className="text-2xl font-semibold mb-6">Your Cart</h1>
+
+      {(error || actionError) && (
+        <p className="text-center py-3 text-red-500">{actionError || error}</p>
+      )}
 
       {items.length === 0 ? (
         <div className="text-center py-10">
@@ -106,7 +92,7 @@ export default function Cart() {
             ))}
           </div>
 
-          <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+          {!error && <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
             <span className="text-lg font-semibold">Total: ₹{total}</span>
             <Link
               to="/checkout"
@@ -114,7 +100,7 @@ export default function Cart() {
             >
               Proceed to Checkout
             </Link>
-          </div>
+          </div>}
         </>
       )}
     </div>

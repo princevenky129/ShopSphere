@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axiosInstance from "../api/axiosInstance";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 
 // Small reusable helper to render stars for a given rating (e.g. 4.5 -> ★★★★☆)
@@ -18,6 +19,7 @@ function StarRating({ rating }) {
 export default function ProductDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { addItem } = useCart();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -97,13 +99,10 @@ export default function ProductDetail() {
     setAddingToCart(true);
     setAddedMessage("");
     try {
-      await axiosInstance.post("/cart", {
-        productId: id,
-        quantity: quantity,
-      });
+      await addItem(product, quantity);
       setAddedMessage("Added to cart!");
     } catch (err) {
-      setAddedMessage("Failed to add to cart. Are you logged in?");
+      setAddedMessage(err.response?.data?.message || err.message || "Failed to add to cart.");
     } finally {
       setAddingToCart(false);
     }

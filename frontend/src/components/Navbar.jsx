@@ -1,9 +1,11 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { cart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,6 +31,7 @@ export default function Navbar() {
     location.pathname.startsWith("/reset-password");
 
   const isAdmin = user && user.role === "admin";
+  const cartCount = (cart?.items || []).reduce((count, item) => count + item.quantity, 0);
 
   // Whether there's anything to show on the right side at all —
   // used to decide whether the hamburger button should render
@@ -61,7 +64,7 @@ export default function Navbar() {
         {showNavLinks && (
           <div className="hidden md:flex items-center gap-4 text-sm">
             <Link to="/cart" className="text-gray-700 hover:text-indigo-600">
-              Cart
+              Cart{cartCount > 0 ? ` (${cartCount})` : ""}
             </Link>
             {user ? (
               <>
@@ -106,7 +109,7 @@ export default function Navbar() {
         <div className="md:hidden mt-3 pb-2 border-t border-gray-100 pt-3">
           <div className="flex flex-col gap-3 text-sm">
             <Link to="/cart" onClick={closeMobileMenu} className="text-gray-700 hover:text-indigo-600">
-              Cart
+              Cart{cartCount > 0 ? ` (${cartCount})` : ""}
             </Link>
             {user ? (
               <>

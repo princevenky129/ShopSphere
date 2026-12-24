@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import axiosInstance from "../api/axiosInstance";
 import { useAuth } from "../context/AuthContext";
 
@@ -15,6 +15,7 @@ const AuthPage = () => {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,16 +32,22 @@ const AuthPage = () => {
       const response = await axiosInstance.post(endpoint, payload);
 
       const { token, ...user } = response.data;
-      login(user, token);
+      await login(user, token);
 
       if (user.role === "admin") {
         navigate("/admin");
       } else {
-        navigate("/"); // regular customer -> homepage
+        const destination = location.state?.from;
+        navigate(
+          destination
+            ? `${destination.pathname}${destination.search || ""}${destination.hash || ""}`
+            : "/",
+          { replace: true },
+        );
       }
     } catch (err) {
       const message =
-        err.response?.data?.message || "Something went wrong. Please try again.";
+        err.response?.data?.message || err.message || "Something went wrong. Please try again.";
       setError(message);
     } finally {
       setLoading(false);
