@@ -39,8 +39,21 @@ const orderSchema = new mongoose.Schema({
   // 'card' = Stripe, 'upi_netbanking' = Razorpay (coming next), 'cod' = Cash on Delivery.
   paymentMethod: {
     type: String,
-    enum: ['card', 'upi_netbanking', 'cod'],
+    enum: ['card', 'upi_netbanking', 'upi', 'netbanking', 'cod'],
     required: true,
+  },
+  isDemoPayment: {
+    type: Boolean,
+    default: false,
+  },
+  demoPaymentStatus: {
+    type: String,
+    enum: ['not_applicable', 'success'],
+    default: 'not_applicable',
+  },
+  paymentProvider: {
+    type: String,
+    default: null,
   },
   totalPrice: {
     type: Number,

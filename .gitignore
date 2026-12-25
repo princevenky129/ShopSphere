@@ -24,3 +24,24 @@ Thumbs.db
 # Editor folders
 .vscode/
 .idea/
+# Private environment files
+.env
+.env.*
+!.env.example
+
+# Database backups
+backups/
+database-backups/
+stock-backups/
+
+# Local catalog tools
+backend/catalog-data/
+backend/shopsphere-pilot/
+backend/backupDatabase.js
+backend/importABOCatalog.js
+backend/prepareABOCatalog.js
+backend/prepareCatalog.js
+backend/previewABO.js
+backend/previewCatalog.js
+backend/updateABOStock.js
+backend/updatePilotStock.js

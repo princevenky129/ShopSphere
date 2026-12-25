@@ -1,20 +1,73 @@
-// @desc    Upload a single product image to Cloudinary
-// @route   POST /api/upload
-// @access  Private/Admin
+const cloudinary = require("../config/cloudinary");
+const sharp = require("sharp");
+
 const uploadImage = async (req, res) => {
   try {
-    // If multer/Cloudinary successfully processed the file, req.file
-    // will exist and contain details about the uploaded image —
-    // including .path, which is actually the full Cloudinary URL
-    // (a quirk of multer-storage-cloudinary: it reuses the "path" field
-    // for the hosted URL instead of a local file path).
     if (!req.file) {
-      return res.status(400).json({ message: 'No file uploaded' });
+      return res.status(400).json({
+        message: "No file uploaded",
+      });
     }
 
-    res.json({ url: req.file.path });
+    let imageBuffer;
+
+    try {
+      const image = sharp(req.file.buffer, {
+        limitInputPixels: 25000000,
+      });
+
+      const metadata = await image.metadata();
+
+      if (!["jpeg", "png", "webp"].includes(metadata.format)) {
+        return res.status(400).json({
+          message: "Unsupported image format",
+        });
+      }
+
+      imageBuffer = await image
+        .rotate()
+        .resize({
+          width: 800,
+          height: 800,
+          fit: "inside",
+          withoutEnlargement: true,
+        })
+        .webp({ quality: 85 })
+        .toBuffer();
+
+    } catch (error) {
+      return res.status(400).json({
+        message: "Invalid or unsupported image",
+      });
+    }
+
+    const result = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        {
+          folder: "shopsphere-products",
+          resource_type: "image",
+          allowed_formats: ["webp"],
+        },
+        (error, result) => {
+          if (error) return reject(error);
+          resolve(result);
+        }
+      );
+
+      stream.on("error", reject);
+      stream.end(imageBuffer);
+    });
+
+    return res.json({
+      url: result.secure_url,
+    });
+
   } catch (error) {
-    res.status(500).json({ message: 'Upload failed', error: error.message });
+    console.error("Image upload failed:", error.message);
+
+    return res.status(500).json({
+      message: "Image upload failed. Please try again.",
+    });
   }
 };
 

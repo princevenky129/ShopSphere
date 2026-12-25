@@ -21,6 +21,11 @@ export default function Wishlist() {
     };
     fetchWishlist();
   }, []);
+  const handleWishlistRemove = (productId) => {
+    setProducts((prevProducts) =>
+      prevProducts.filter((product) => product._id !== productId)
+    );
+  };
 
   if (loading) return <p className="text-center py-10 text-gray-500">Loading...</p>;
   if (error) return <p className="text-center py-10 text-red-500">{error}</p>;
@@ -39,7 +44,11 @@ export default function Wishlist() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
           {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
+            <ProductCard
+              key={product._id}
+              product={product}
+              onWishlistRemove={handleWishlistRemove}
+            />
           ))}
         </div>
       )}

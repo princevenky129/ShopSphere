@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+:root {
+    font-family: "Inter", system-ui, sans-serif;
+    color: #111827;
+    background-color: #F5F3FF;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: #F5F3FF;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+::selection {
+    background-color: #C4B5FD;
+    color: #312E81;
+}

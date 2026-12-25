@@ -62,8 +62,8 @@ export function CartProvider({ children }) {
     }
     const updatedItems = existingItem
       ? items.map((item) =>
-          item.product._id === product._id ? { ...item, quantity: nextQuantity } : item,
-        )
+        item.product._id === product._id ? { ...item, quantity: nextQuantity } : item,
+      )
       : [...items, { product, quantity }];
     writeGuestCart(updatedItems);
     setCart({ items: updatedItems });
@@ -106,8 +106,26 @@ export function CartProvider({ children }) {
     return { items: updatedItems };
   }, [user]);
 
+  const clearCartAfterOrder = useCallback(() => {
+    setCart((previousCart) => ({
+      ...previousCart,
+      items: [],
+    }));
+    setError("");
+  }, []);
+
   return (
-    <CartContext.Provider value={{ cart, loading, error, addItem, updateQuantity, removeItem }}>
+    <CartContext.Provider
+      value={{
+        cart,
+        loading,
+        error,
+        addItem,
+        updateQuantity,
+        removeItem,
+        clearCartAfterOrder,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

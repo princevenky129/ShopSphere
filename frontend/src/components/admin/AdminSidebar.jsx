@@ -1,90 +1,190 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import {
+  ShoppingBag,
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  TicketPercent,
+  Users,
+  UserRound,
+  LogOut,
+  ChevronRight,
+  X,
+} from "lucide-react";
 
 const ADMIN_LINKS = [
-  { to: "/admin", label: "Dashboard" },
-  { to: "/admin/products", label: "Products" },
-  { to: "/admin/orders", label: "Orders" },
-  { to: "/admin/coupons", label: "Coupons" },
-  { to: "/admin/customers", label: "Customers" },
-  { to: "/admin/profile", label: "Profile" },
+  {
+    to: "/admin",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    to: "/admin/products",
+    label: "Products",
+    icon: Package,
+  },
+  {
+    to: "/admin/orders",
+    label: "Orders",
+    icon: ShoppingCart,
+  },
+  {
+    to: "/admin/coupons",
+    label: "Coupons",
+    icon: TicketPercent,
+  },
+  {
+    to: "/admin/customers",
+    label: "Customers",
+    icon: Users,
+  },
+  {
+    to: "/admin/profile",
+    label: "Profile",
+    icon: UserRound,
+  },
 ];
 
-// NEW - Week 10: accepts isOpen/onClose so AdminLayout can control this
-// component's visibility on mobile. On desktop (md+), these props are
-// simply ignored — the sidebar is always shown via CSS, regardless of
-// their values.
 export default function AdminSidebar({ isOpen, onClose }) {
   const location = useLocation();
   const { logout } = useAuth();
 
   return (
     <>
-      {/* NEW - Week 10: dark overlay behind the drawer, mobile only.
-          Clicking it closes the sidebar — same "click outside to close"
-          pattern as the address modal in Profile.jsx. Only rendered when
-          the drawer is actually open, and only relevant below md
-          (md:hidden hides it entirely on desktop, where there's no drawer). */}
+      {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70] md:hidden"
           onClick={onClose}
         />
       )}
 
+      {/* Sidebar */}
       <aside
-        className={
-          "w-56 bg-white shadow-md min-h-screen flex flex-col " +
-          // On mobile: fixed drawer that slides in/out from the left using
-          // a CSS transform. translate-x-0 = on-screen, -translate-x-full =
-          // pushed completely off-screen to the left. "transition-transform"
-          // animates that movement smoothly instead of an instant jump.
-          // On md+: none of this matters — "md:static md:translate-x-0"
-          // forces it back into the normal page flow, always visible,
-          // matching the original behavior exactly.
-          "fixed inset-y-0 left-0 z-50 transition-transform duration-200 " +
-          (isOpen ? "translate-x-0" : "-translate-x-full") +
-          " md:static md:translate-x-0 md:z-auto"
-        }
+        className={`fixed inset-y-0 left-0 z-[75] w-64 shrink-0 flex flex-col overflow-y-auto bg-gradient-to-b from-indigo-950 via-indigo-900 to-indigo-950 text-white shadow-xl transition-transform duration-300
+          ${isOpen
+            ? "translate-x-0 visible"
+            : "-translate-x-full invisible"
+          }
+          md:sticky md:top-0 md:bottom-auto md:self-start md:h-screen md:min-h-0 md:translate-x-0 md:visible md:z-auto`}
       >
-        <div className="px-6 py-4 border-b flex items-center justify-between">
-          <span className="text-lg font-bold text-indigo-600">Admin Panel</span>
-          {/* Close button only makes sense on mobile — hidden on desktop
-              since the sidebar can't be "closed" there */}
-          <button onClick={onClose} className="md:hidden text-xl text-gray-500">
-            ✕
-          </button>
+
+        {/* Brand Header */}
+        <div className="px-5 py-6 border-b border-white/10">
+
+          <div className="flex items-center gap-3">
+
+            <div className="bg-indigo-500/40 rounded-xl p-3 shadow-sm">
+
+              <ShoppingBag size={26} />
+
+            </div>
+
+            <div className="flex-1">
+
+              <h2 className="text-lg font-bold tracking-tight">
+                ShopSphere
+              </h2>
+
+              <p className="text-xs text-indigo-300 mt-0.5">
+                Admin Panel
+              </p>
+
+            </div>
+
+            {/* Mobile Close Button */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close admin menu"
+              className="md:hidden text-indigo-200 hover:text-white hover:bg-white/10 rounded-lg p-1.5"
+            >
+              <X size={22} />
+            </button>
+
+          </div>
+
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        {/* Navigation Links */}
+        <nav
+          aria-label="Admin navigation"
+          className="flex-1 px-3 py-6 space-y-2"
+        >
+
           {ADMIN_LINKS.map((link) => {
-            const isActive = location.pathname === link.to;
+            const Icon = link.icon;
+
+            const isActive =
+              link.to === "/admin"
+                ? location.pathname === "/admin" ||
+                location.pathname === "/admin/"
+                : location.pathname === link.to ||
+                location.pathname.startsWith(`${link.to}/`);
+
             return (
               <Link
                 key={link.to}
                 to={link.to}
                 onClick={onClose}
-                className={
-                  "block px-3 py-2 rounded-md text-sm font-medium " +
-                  (isActive
-                    ? "bg-indigo-600 text-white"
-                    : "text-gray-700 hover:bg-indigo-50 hover:text-indigo-600")
-                }
+                aria-current={isActive ? "page" : undefined}
+                className={`group flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium transition-all duration-200
+                  ${isActive
+                    ? "bg-indigo-600 text-white shadow-lg"
+                    : "text-indigo-200 hover:bg-white/10 hover:text-white"
+                  }`}
               >
-                {link.label}
+
+                <Icon
+                  size={21}
+                  strokeWidth={1.8}
+                  className="shrink-0"
+                />
+
+                <span className="flex-1">
+                  {link.label}
+                </span>
+
+                {isActive && (
+                  <ChevronRight size={17} />
+                )}
+
               </Link>
             );
           })}
+
+          <Link
+            to="/"
+            onClick={onClose}
+            className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium bg-indigo-600/30 text-indigo-100 hover:bg-indigo-600 transition-all"
+          >
+            <ShoppingBag size={21} />
+            View Store
+          </Link>
+
         </nav>
 
-        <div className="px-3 py-4 border-t">
+        {/* Logout Section */}
+        <div className="px-3 py-5 border-t border-white/10">
+
           <button
-            onClick={logout}
-            className="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-600"
+            type="button"
+            onClick={() => {
+              onClose?.();
+              logout();
+            }}
+            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl bg-white/5 text-red-300 text-sm font-medium hover:bg-red-500/15 hover:text-red-200 transition-all"
           >
+
+            <LogOut size={21} />
+
             Logout
+
           </button>
+
         </div>
+
       </aside>
     </>
   );

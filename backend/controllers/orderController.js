@@ -30,12 +30,46 @@ const placeOrder = async (req, res) => {
       return res.status(400).json({ message: 'A complete shipping address is required' });
     }
 
-    // NEW - Week 10: validate paymentMethod the same strict way — never
-    // trust an unexpected value, only allow the three we support.
-    const { paymentMethod } = req.body;
-    const validPaymentMethods = ['card', 'upi_netbanking', 'cod'];
-    if (!paymentMethod || !validPaymentMethods.includes(paymentMethod)) {
-      return res.status(400).json({ message: 'A valid payment method is required' });
+    // Online methods are simulations; COD is the only real fulfilment path.
+    // The server-side flag expressly controls whether simulations are enabled.
+    const { paymentMethod, paymentProvider } = req.body;
+
+    const validPaymentMethods = ['card', 'upi', 'netbanking', 'cod'];
+
+    if (!validPaymentMethods.includes(paymentMethod)) {
+      return res.status(400).json({
+        message: 'A valid payment method is required',
+      });
+    }
+
+    const isDemoPayment = paymentMethod !== 'cod';
+
+    if (isDemoPayment && process.env.DEMO_PAYMENT_ENABLED !== 'true') {
+      return res.status(403).json({
+        message: 'Demo payments are currently disabled',
+      });
+    }
+
+    const allowedProviders = {
+      card: ['Demo Card'],
+      upi: ['PhonePe', 'Google Pay', 'Paytm', 'Other UPI'],
+      netbanking: [
+        'SBI',
+        'HDFC Bank',
+        'ICICI Bank',
+        'Axis Bank',
+        'Canara Bank',
+        'Other Bank',
+      ],
+    };
+
+    if (
+      isDemoPayment &&
+      !allowedProviders[paymentMethod]?.includes(paymentProvider)
+    ) {
+      return res.status(400).json({
+        message: 'Please select a valid payment provider',
+      });
     }
 
     // Step 1: Find the logged-in user's cart
@@ -57,6 +91,14 @@ const placeOrder = async (req, res) => {
       // Safety check: product might have been deleted after being added to cart
       if (!product) {
         return res.status(400).json({ message: 'One of the products no longer exists' });
+      }
+
+      // Demo catalog products cannot be ordered for real delivery
+      if (product.isDemoProduct && !isDemoPayment) {
+        return res.status(400).json({
+          message:
+            "This sample product is not available for Cash on Delivery.",
+        });
       }
 
       // Check if enough stock is available
@@ -119,10 +161,12 @@ const placeOrder = async (req, res) => {
     // Step 4: Reduce stock for each product
     // We do this AFTER checking all items pass the stock check,
     // so we don't partially reduce stock if a later item fails
-    for (const item of cart.items) {
-      await Product.findByIdAndUpdate(item.product._id, {
-        $inc: { stock: -item.quantity }, // $inc decreases the number
-      });
+    if (!isDemoPayment) {
+      for (const item of cart.items) {
+        await Product.findByIdAndUpdate(item.product._id, {
+          $inc: { stock: -item.quantity },
+        });
+      }
     }
 
     // Step 5: Create the order
@@ -137,6 +181,10 @@ const placeOrder = async (req, res) => {
       totalPrice,
       couponCode,
       discountAmount,
+      isDemoPayment,
+      demoPaymentStatus: isDemoPayment ? 'success' : 'not_applicable',
+      paymentProvider: isDemoPayment ? paymentProvider : null,
+      isPaid: false,
     });
 
     // Step 6: Clear the user's cart
@@ -156,18 +204,39 @@ const placeOrder = async (req, res) => {
       )
       .join('');
 
+    const paymentLabel = {
+      card: 'Credit / Debit Card',
+      upi: 'UPI',
+      netbanking: 'Net Banking',
+      cod: 'Cash on Delivery',
+    }[paymentMethod];
+    const paymentDescription =
+      isDemoPayment && paymentMethod !== 'card'
+        ? paymentLabel + ' — ' + paymentProvider
+        : paymentLabel;
+
     const emailHtml = `
       <h2>Thanks for your order, ${req.user.name}!</h2>
       <p>Your order <strong>#${order._id}</strong> has been placed successfully.</p>
       <ul>${itemsListHtml}</ul>
-      ${
-        couponCode
-          ? `<p>Coupon applied: <strong>${couponCode}</strong> (−₹${discountAmount.toFixed(2)})</p>`
-          : ''
+      ${couponCode
+        ? `<p>Coupon applied: <strong>${couponCode}</strong> (−₹${discountAmount.toFixed(2)})</p>`
+        : ''
       }
       <p><strong>Total: ₹${totalPrice.toFixed(2)}</strong></p>
-      <p>Shipping to: ${shippingAddress.fullName}, ${shippingAddress.addressLine1}, ${shippingAddress.city}, ${shippingAddress.state} ${shippingAddress.postalCode}</p>
-      <p>We'll notify you once your order ships.</p>
+<p><strong>Payment:</strong> ${isDemoPayment
+        ? `${paymentDescription} — Payment Successful (test). No money collected.`
+        : 'Cash on Delivery'
+      }</p>
+      ${isDemoPayment
+        ? `
+          <p>This is a simulated transaction. No money was collected and no physical delivery will occur.</p>
+        `
+        : `
+          <p>Shipping to: ${shippingAddress.fullName}, ${shippingAddress.addressLine1}, ${shippingAddress.city}, ${shippingAddress.state} ${shippingAddress.postalCode}</p>
+          <p>We'll notify you once your order ships.</p>
+        `
+      }
     `;
 
     // We deliberately don't "await" this in a way that blocks the response
@@ -176,7 +245,9 @@ const placeOrder = async (req, res) => {
     // the order or stop the response below from being sent.
     sendEmail({
       to: req.user.email,
-      subject: `ShopSphere Order Confirmation — #${order._id}`,
+      subject: isDemoPayment
+        ? `ShopSphere Test Payment Confirmation — #${order._id}`
+        : `ShopSphere Order Confirmation — #${order._id}`,
       html: emailHtml,
     });
 
@@ -265,6 +336,10 @@ const getAllOrders = async (req, res) => {
 // @access  Private/Admin
 const updateOrderStatus = async (req, res) => {
   try {
+    if (req.user?.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+
     const { status } = req.body;
 
     const validStatuses = ['pending', 'shipped', 'delivered'];
@@ -278,14 +353,21 @@ const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
+    // The status on a test order represents simulated tracking only.
+    // This does not collect money, reduce stock, or trigger real fulfilment.
+    if (order.isDemoPayment && process.env.DEMO_PAYMENT_ENABLED !== 'true') {
+      return res.status(403).json({
+        message: 'Test order tracking is currently disabled.',
+      });
+    }
+
     order.status = status;
 
     // NEW - Week 10: for Cash on Delivery orders, "delivered" is the exact
     // moment cash actually changes hands — so we treat it as payment
     // confirmation too, same as Stripe's confirmPayment marking isPaid.
-    // Card/UPI orders are unaffected — they're already marked paid at
-    // checkout time, well before delivery.
-    if (status === 'delivered' && order.paymentMethod === 'cod' && !order.isPaid) {
+    // Simulated tracking must never mark a test order as actually paid.
+    if (!order.isDemoPayment && status === 'delivered' && order.paymentMethod === 'cod' && !order.isPaid) {
       order.isPaid = true;
       order.paidAt = Date.now();
     }

@@ -7,7 +7,13 @@ const reviewSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true,
+      required: function () {
+        return !this.isDemoReview;
+      },
+    },
+    isDemoReview: {
+      type: Boolean,
+      default: false,
     },
     name: {
       type: String,
@@ -64,7 +70,18 @@ const productSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
-    // New fields for reviews:
+    // Automatically imported product identification
+    isDemoProduct: {
+      type: Boolean,
+      default: false,
+    },
+    seedKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
+    // Review fields
     reviews: [reviewSchema],
     averageRating: {
       type: Number,

@@ -45,13 +45,14 @@ const getProducts = async (req, res) => {
     const skip = (pageNumber - 1) * limitNumber;
 
     // --- SORTING SETUP (unchanged) ---
-    let sortOption = {};
+    let sortOption = { _id: 1 };
+
     if (sort === 'price_asc') {
-      sortOption = { price: 1 };
+      sortOption = { price: 1, _id: 1 };
     } else if (sort === 'price_desc') {
-      sortOption = { price: -1 };
+      sortOption = { price: -1, _id: 1 };
     } else if (sort === 'popularity') {
-      sortOption = { averageRating: -1 };
+      sortOption = { averageRating: -1, _id: 1 };
     }
 
     // --- COUNT TOTAL MATCHING PRODUCTS (after all filters, before pagination) ---
@@ -174,7 +175,9 @@ const createReview = async (req, res) => {
     }
 
     const alreadyReviewed = product.reviews.find(
-      (review) => review.user.toString() === req.user._id.toString()
+      (review) =>
+        review.user &&
+        review.user.toString() === req.user._id.toString()
     );
 
     if (alreadyReviewed) {

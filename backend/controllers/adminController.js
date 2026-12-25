@@ -14,7 +14,7 @@ const getAnalytics = async (req, res) => {
     // $group = "combine into one summary" — _id: null means "one group total"
     // $sum = add up the totalPrice field across all matched orders
     const revenueResult = await Order.aggregate([
-      { $match: { isPaid: true } },
+      { $match: { isPaid: true, isDemoPayment: { $ne: true } } },
       { $group: { _id: null, totalRevenue: { $sum: '$totalPrice' } } },
     ]);
     // aggregate() always returns an array. If there are zero paid orders,
@@ -23,11 +23,18 @@ const getAnalytics = async (req, res) => {
 
     // --- 2. TOTAL ORDERS ---
     // Simple count, paid or not.
-    const totalOrders = await Order.countDocuments();
+    const totalOrders = await Order.countDocuments({
+      isDemoPayment: { $ne: true },
+    });
+
+    const totalDemoOrders = await Order.countDocuments({
+      isDemoPayment: true,
+    });
 
     // --- 3. ORDERS BY STATUS ---
     // Group orders by their status field and count how many are in each.
     const statusResult = await Order.aggregate([
+      { $match: { isDemoPayment: { $ne: true } } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
     // statusResult looks like: [{ _id: 'pending', count: 3 }, { _id: 'shipped', count: 1 }]
@@ -44,22 +51,23 @@ const getAnalytics = async (req, res) => {
     // in one order). $unwind "flattens" that array — it turns one order with
     // 3 items into 3 separate documents, one per item, so we can group by product.
     const topProductsResult = await Order.aggregate([
-        { $unwind: '$orderItems' },
-        {
-          $group: {
-            // CHANGED: group by product NAME instead of product ID.
-            // Some test orders have mismatched product IDs for the same
-            // product name (leftover from manual testing), which was
-            // causing "Wireless Mouse" to show up as two separate rows.
-            // Grouping by name merges those correctly into one row.
-            _id: '$orderItems.name',
-            name: { $first: '$orderItems.name' },
-            totalSold: { $sum: '$orderItems.quantity' },
-          },
+      { $match: { isDemoPayment: { $ne: true } } },
+      { $unwind: '$orderItems' },
+      {
+        $group: {
+          // CHANGED: group by product NAME instead of product ID.
+          // Some test orders have mismatched product IDs for the same
+          // product name (leftover from manual testing), which was
+          // causing "Wireless Mouse" to show up as two separate rows.
+          // Grouping by name merges those correctly into one row.
+          _id: '$orderItems.name',
+          name: { $first: '$orderItems.name' },
+          totalSold: { $sum: '$orderItems.quantity' },
         },
-        { $sort: { totalSold: -1 } },
-        { $limit: 5 },
-      ]);
+      },
+      { $sort: { totalSold: -1 } },
+      { $limit: 5 },
+    ]);
 
     // --- 5. LOW STOCK ALERTS ---
     const LOW_STOCK_THRESHOLD = 10; // easy to change later
@@ -73,7 +81,13 @@ const getAnalytics = async (req, res) => {
     sevenDaysAgo.setHours(0, 0, 0, 0); // start of that day
 
     const revenueOverTimeResult = await Order.aggregate([
-      { $match: { isPaid: true, createdAt: { $gte: sevenDaysAgo } } },
+      {
+        $match: {
+          isPaid: true,
+          isDemoPayment: { $ne: true },
+          createdAt: { $gte: sevenDaysAgo },
+        },
+      },
       {
         $group: {
           // $dateToString groups orders by calendar day (e.g. "2026-07-19"),
@@ -88,6 +102,7 @@ const getAnalytics = async (req, res) => {
     res.json({
       totalRevenue,
       totalOrders,
+      totalDemoOrders,
       ordersByStatus,
       topProducts: topProductsResult,
       lowStockProducts,
@@ -126,7 +141,12 @@ const getAllCustomers = async (req, res) => {
     const customerIds = customers.map((c) => c._id);
 
     const orderStats = await Order.aggregate([
-      { $match: { user: { $in: customerIds } } },
+      {
+        $match: {
+          user: { $in: customerIds },
+          isDemoPayment: { $ne: true },
+        },
+      },
       {
         $group: {
           _id: '$user',
@@ -193,8 +213,13 @@ const getCustomerDetail = async (req, res) => {
 
     const orders = await Order.find({ user: req.params.id }).sort({ createdAt: -1 });
 
-    const totalOrders = orders.length;
-    const totalSpent = orders
+    const realOrders = orders.filter(
+      (order) => !order.isDemoPayment
+    );
+
+    const totalOrders = realOrders.length;
+
+    const totalSpent = realOrders
       .filter((order) => order.isPaid)
       .reduce((sum, order) => sum + order.totalPrice, 0);
 
