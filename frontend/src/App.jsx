@@ -23,11 +23,11 @@ import FloatingHomeButton from "./components/FloatingHomeButton"; // NEW - Week 
 
 function App() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <Navbar />
       <FloatingHomeButton />
 
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 flex flex-col">
         <Routes>
           <Route path="/" element={<ProductListing />} />
           <Route path="/login" element={<AuthPage />} />

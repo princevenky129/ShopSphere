@@ -45,12 +45,12 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-10">
+    <div className="flex-1 flex items-center justify-center px-4 py-4">
 
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-indigo-100 p-7 sm:p-10">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-indigo-100 p-6 sm:p-8">
 
         {/* Header Icon */}
-        <div className="w-20 h-20 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto mb-6">
+        <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto mb-4">
 
           <KeyRound
             size={36}
@@ -64,7 +64,7 @@ const ForgotPassword = () => {
           Forgot Password?
         </h1>
 
-        <p className="text-sm text-gray-500 text-center leading-relaxed mt-3 mb-7">
+        <p className="text-sm text-gray-500 text-center leading-relaxed mt-2 mb-4">
           Enter your registered email address to request a
           password reset link.
         </p>
@@ -88,7 +88,7 @@ const ForgotPassword = () => {
         {message && (
           <div
             role="status"
-            className="rounded-xl bg-green-50 border border-green-200 p-4 mb-5"
+            className="rounded-xl bg-green-50 border border-green-200 p-3 mb-3"
           >
 
             <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ const ForgotPassword = () => {
               {message}
             </p>
 
-            <p className="text-xs text-green-700 mt-3">
+            <p className="text-xs text-green-700 mt-1">
               If you don't receive an email, please check
               your Spam or Junk folder.
             </p>
@@ -171,7 +171,7 @@ const ForgotPassword = () => {
         </form>
 
         {/* Back to Login */}
-        <div className="border-t border-gray-100 mt-7 pt-6 text-center">
+        <div className="border-t border-gray-100 mt-4 pt-4 text-center">
 
           <Link
             to="/login"

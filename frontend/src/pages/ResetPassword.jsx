@@ -76,12 +76,12 @@ const ResetPassword = () => {
     "w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-12 py-3.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition";
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-10">
+    <div className="flex-1 flex items-center justify-center px-4 py-4">
 
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-indigo-100 p-7 sm:p-10">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-indigo-100 p-6 sm:p-8">
 
         {/* Header Icon */}
-        <div className="w-20 h-20 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto mb-6">
+        <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto mb-4">
 
           <LockKeyhole
             size={36}
@@ -95,7 +95,7 @@ const ResetPassword = () => {
           Reset Password
         </h1>
 
-        <p className="text-sm text-gray-500 text-center leading-relaxed mt-3 mb-7">
+        <p className="text-sm text-gray-500 text-center leading-relaxed mt-2 mb-4">
           Create a new password for your ShopSphere account.
         </p>
 
@@ -103,7 +103,7 @@ const ResetPassword = () => {
         {error && (
           <div
             role="alert"
-            className="rounded-xl bg-red-50 border border-red-200 p-4 mb-5 text-sm text-red-600"
+            className="rounded-xl bg-red-50 border border-red-200 p-3 mb-3 text-sm text-red-600"
           >
 
             <div className="flex items-start gap-2">
@@ -152,7 +152,7 @@ const ResetPassword = () => {
 
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-3">
 
             {/* New Password */}
             <div>
@@ -214,8 +214,8 @@ const ResetPassword = () => {
 
                 <span
                   className={`text-xs ${password.length >= 6
-                      ? "text-green-600"
-                      : "text-gray-500"
+                    ? "text-green-600"
+                    : "text-gray-500"
                     }`}
                 >
                   At least 6 characters
@@ -282,8 +282,8 @@ const ResetPassword = () => {
               {confirmPassword && (
                 <p
                   className={`mt-2 text-xs flex items-center gap-1.5 ${password === confirmPassword
-                      ? "text-green-600"
-                      : "text-red-500"
+                    ? "text-green-600"
+                    : "text-red-500"
                     }`}
                 >
                   {password === confirmPassword ? (
@@ -332,7 +332,7 @@ const ResetPassword = () => {
         )}
 
         {/* Back to Login */}
-        <div className="border-t border-gray-100 mt-7 pt-6 text-center">
+        <div className="border-t border-gray-100 mt-4 pt-4 text-center">
 
           <Link
             to="/login"

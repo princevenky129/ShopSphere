@@ -87,12 +87,12 @@ const AuthPage = () => {
     "w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 py-3.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition";
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-8 sm:py-12">
+    <div className="flex-1 flex items-center justify-center px-4 py-4">
 
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 bg-white rounded-3xl overflow-hidden shadow-xl border border-indigo-100">
 
         {/* Left Branding Section */}
-        <div className="hidden md:flex relative overflow-hidden bg-gradient-to-br from-indigo-800 via-indigo-600 to-violet-600 text-white p-10 lg:p-12 flex-col justify-between">
+        <div className="hidden md:flex relative overflow-hidden bg-gradient-to-br from-indigo-800 via-indigo-600 to-violet-600 text-white p-6 lg:p-8 flex-col justify-center">
 
           {/* Decorative Background */}
           <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/10" />
@@ -114,7 +114,7 @@ const AuthPage = () => {
               </span>
             </Link>
 
-            <h2 className="mt-12 text-4xl lg:text-5xl font-bold leading-tight">
+            <h2 className="mt-6 text-3xl lg:text-4xl font-bold leading-tight">
               {isSignup
                 ? "Your shopping journey starts here."
                 : "Welcome back to your shopping world."}
@@ -128,7 +128,7 @@ const AuthPage = () => {
           </div>
 
           {/* Shopping Illustration */}
-          <div className="relative z-10 flex justify-center items-center py-12">
+          <div className="relative z-10 flex justify-center items-center py-6">
 
             <div className="relative w-44 h-44 rounded-3xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl rotate-6">
 
@@ -156,12 +156,12 @@ const AuthPage = () => {
         </div>
 
         {/* Right Authentication Section */}
-        <div className="p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+        <div className="p-5 sm:p-8 lg:p-10 flex flex-col justify-center">
 
           {/* Mobile Logo */}
           <Link
             to="/"
-            className="md:hidden inline-flex items-center gap-2 mb-7 text-indigo-600 font-bold text-xl"
+            className="md:hidden inline-flex items-center gap-2 mb-4 text-indigo-600 font-bold text-xl"
           >
             <ShoppingBag size={24} />
             ShopSphere
@@ -171,7 +171,7 @@ const AuthPage = () => {
             {isSignup ? "Create your account" : "Welcome back!"}
           </h1>
 
-          <p className="text-gray-500 text-sm leading-relaxed mt-2 mb-7">
+          <p className="text-gray-500 text-sm leading-relaxed mt-2 mb-5">
             {isSignup
               ? "Sign up to start shopping on ShopSphere."
               : "Sign in to access your ShopSphere account."}
@@ -338,7 +338,7 @@ const AuthPage = () => {
           </form>
 
           {/* Login / Signup Switch */}
-          <div className="border-t border-gray-100 mt-7 pt-6 text-center">
+          <div className="border-t border-gray-100 mt-5 pt-4 text-center">
 
             <p className="text-sm text-gray-500">
               {isSignup
