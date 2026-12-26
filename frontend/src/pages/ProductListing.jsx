@@ -342,7 +342,7 @@ export default function ProductListing() {
   const queryKey = JSON.stringify(buildParams({}));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
       {/* Premium Hero Banner */}
       {!search && !category && (
@@ -459,10 +459,10 @@ export default function ProductListing() {
       </p>
 
       {/* Categories and Filter Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
+      <div className="w-full min-w-0 flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
 
         {/* Category Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto min-w-0 pb-2">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto min-w-0 max-w-full pb-2">
 
           {[
             { value: "", label: "All Products", icon: LayoutGrid },
